@@ -149,7 +149,10 @@ impl Target {
 pub fn target_for(os: TargetOs, arch: TargetArch, backend: LinuxBackend) -> Option<Target> {
     match (os, arch, backend) {
         (TargetOs::MacOS, TargetArch::Aarch64, _) => Some(Target::MacOSAarch64),
-        (TargetOs::MacOS, TargetArch::X86_64, _) => Some(Target::MacOSX86_64),
+        // b13581 does not publish macos-x64. Keep the target enum and asset
+        // naming for a future compatible release, but do not select an archive
+        // that does not exist for the currently pinned engine.
+        (TargetOs::MacOS, TargetArch::X86_64, _) => None,
         (TargetOs::Linux, TargetArch::Aarch64, LinuxBackend::Cpu) => Some(Target::LinuxCpuAarch64),
         (TargetOs::Linux, TargetArch::X86_64, LinuxBackend::Cpu) => Some(Target::LinuxCpuX86_64),
         (TargetOs::Linux, TargetArch::Aarch64, LinuxBackend::Vulkan) => {
@@ -259,6 +262,15 @@ mod tests {
         assert!(artifacts
             .keys()
             .all(|key| key.starts_with("linux-") || key.starts_with("macos-")));
+    }
+
+    #[test]
+    fn pinned_prerelease_does_not_select_missing_macos_x64_archive() {
+        assert_eq!(
+            target_for(TargetOs::MacOS, TargetArch::X86_64, LinuxBackend::Cpu),
+            None
+        );
+        assert!(artifact_for(&target_release().version, Target::MacOSX86_64).sha256.is_none());
     }
 
     #[test]
