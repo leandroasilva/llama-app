@@ -211,6 +211,9 @@ class LlamaServer {
   var currentResidentBytes: UInt64 { loadMetrics.currentResidentBytes }
   var currentPhysicalFootprintBytes: UInt64 { loadMetrics.currentPhysicalFootprintBytes }
   var mostRecentLoadMetric: ModelLoadMetric? { loadMetrics.mostRecentLoad }
+  func mostRecentLoadMetric(for modelId: String) -> ModelLoadMetric? {
+    loadMetrics.mostRecentLoad(for: modelId)
+  }
   // Store observer token for proper cleanup
   private var settingsObserver: NSObjectProtocol?
   private var performanceObserver: NSObjectProtocol?

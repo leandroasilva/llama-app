@@ -114,9 +114,7 @@ final class ExpandedModelDetailsView: ItemView {
         // Enabled tiers show their memory cost inline (see the sublabel in
         // `makeSegment`), so they need no tooltip. Disabled tiers still get one
         // to explain why they can't be selected -- info shown nowhere else.
-        if !enabledTiers.contains(tier) {
-          segment.toolTip = disabledReason(for: tier)
-        }
+        segment.toolTip = tierExplanation(for: tier)
         picker.addArrangedSubview(segment)
       }
       restyleSegments()
@@ -196,6 +194,32 @@ final class ExpandedModelDetailsView: ItemView {
   /// narrow form keeps 7-tier pickers within the menu width.
   private func costLabel(for tier: ContextTier) -> String {
     gbLabel(mb: Double(model.runtimeMemoryUsageMb(ctxWindowTokens: Double(tier.rawValue))))
+  }
+
+  /// Explains the estimate as fixed model/runtime memory plus context-dependent
+  /// memory. The profile is measured locally when available; fallback estimates
+  /// are explicitly labeled so users can judge their reliability.
+  private func tierExplanation(for tier: ContextTier) -> String {
+    let total = Double(model.runtimeMemoryUsageMb(ctxWindowTokens: Double(tier.rawValue)))
+    let source: String
+    let base: Double
+    let context: Double
+    if model.ctxBytesPer1kTokens > 0 {
+      source = "Profile measured on this Mac; actual use can vary by backend and workload."
+      base = Double(model.residentBytes) / 1_048_576
+      context = max(0, total - base)
+    } else {
+      source = "Estimated from model file size; actual use can vary."
+      base = total
+      context = 0
+    }
+    var result = "Projected memory: \(gbLabel(mb: total)).\nBase model/runtime: \(gbLabel(mb: base))."
+    if context > 0 { result += "\nAdditional context cost: +\(gbLabel(mb: context))." }
+    result += "\n\(source)"
+    if !enabledTiers.contains(tier), let reason = disabledReason(for: tier) {
+      result += "\n\(reason)"
+    }
+    return result
   }
 
   /// Renders binary megabytes as gigabytes the way the segments do, so the

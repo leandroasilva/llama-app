@@ -56,6 +56,9 @@ final class ModelLoadMetrics {
   }
 
   var mostRecentLoad: ModelLoadMetric? { records.last }
+  func mostRecentLoad(for modelId: String) -> ModelLoadMetric? {
+    records.last { $0.modelId == modelId }
+  }
 
   func begin(model: Model, processID: pid_t?) {
     guard active == nil else { return }

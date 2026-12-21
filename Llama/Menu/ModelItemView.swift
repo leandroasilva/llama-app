@@ -356,10 +356,31 @@ final class ModelItemView: ItemView, NSGestureRecognizerDelegate {
       // Model is active and ready -- show clear indicator
       subtitleLabel.attributedStringValue = Format.activeSubtitle()
     } else {
-      subtitleLabel.attributedStringValue = Format.modelMetadata(
-        for: model,
-        incompatibility: incompatibility
-      )
+      let lastLoad = server.mostRecentLoadMetric(for: model.id)
+      let failedLoad = lastLoad.flatMap { !$0.succeeded ? $0 : nil }
+      if let failedLoad {
+        let peak = failedLoad.peakPhysicalFootprintBytes > 0
+          ? " · peak \(Format.memory(mb: failedLoad.peakPhysicalFootprintBytes / 1_048_576))"
+          : ""
+        subtitleLabel.attributedStringValue = NSAttributedString(
+          string: incompatibility.map { "\($0) · load failed" }
+            ?? "Load failed\(peak) · try smaller context",
+          attributes: Theme.secondaryAttributes(color: .systemRed))
+        subtitleLabel.toolTip = "Reduce context length or choose a smaller quantization, then retry loading."
+      } else {
+        let memory = model.runtimeMemoryUsageMb(
+          ctxWindowTokens: Double(model.effectiveCtxTier?.rawValue ?? 4_096))
+        let estimate = model.ctxBytesPer1kTokens > 0
+          ? "~\(Format.memory(mb: memory)) projected RAM"
+          : "RAM estimate pending"
+        let observed = lastLoad.map {
+          " · last peak \(Format.memory(mb: $0.peakPhysicalFootprintBytes / 1_048_576))"
+        } ?? ""
+        subtitleLabel.attributedStringValue = NSAttributedString(
+          string: "\(Format.gigabytes(model.fileSize)) disk · \(estimate)\(observed)",
+          attributes: Theme.secondaryAttributes(color: Theme.Colors.textSecondary))
+        subtitleLabel.toolTip = "Projected memory at the selected context length. Hover the context options for a breakdown."
+      }
     }
 
     // Pause while in flight, play while paused -- the glyph names what a click
