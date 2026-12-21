@@ -1,13 +1,12 @@
 {
-  "version": "b12359",
-  "sha256": "82b00abc740160e1b9980e6cc79c117345fa34af058c80e6c0a69aa8ddccde75",
-  "channel": "stable",
+  "version": "b13581",
+  "sha256": "e7d2987f02ab75cd3d26a7fcdb5a342dc0598171625d631b4da5dd0fd1847fe7",
+  "channel": "prerelease",
   "artifacts": {
-    "macos-aarch64": "82b00abc740160e1b9980e6cc79c117345fa34af058c80e6c0a69aa8ddccde75",
-    "macos-x86_64": "25320d529077ef5a3d16e7b5da26438f221d88c8c0930a32b0c79457f5eede56",
-    "linux-cpu-aarch64": "dc7aa17a67884619b7223870aca9fd6addbc01717713b04a714add1c31137359",
-    "linux-cpu-x86_64": "0bc1f091e8916102b6d8f2cf944233a620e90a0f856c72d0ce41150c65c2e72e",
-    "linux-vulkan-aarch64": "3f8ae812a58ac92e5a596ca9fbc988f52854d147c5a7fe1264dddc90c1d085b4",
-    "linux-vulkan-x86_64": "19b60f00395a3f4954e46a5037695bc1d843404fc9d3124f82a612ecd8fbe9f0"
+    "macos-aarch64": "e7d2987f02ab75cd3d26a7fcdb5a342dc0598171625d631b4da5dd0fd1847fe7",
+    "linux-cpu-aarch64": "3b3eb0c4b3a30ad5660a78dcc25c49662bbeba7e14fbaee4b779b748d5c3dd7f",
+    "linux-cpu-x86_64": "f30eb3ad0f35bfe50349a894aeec289b9ed42f85fa2892e09b36ca4219862576",
+    "linux-vulkan-aarch64": "7df476823edb8beef19e603cd97fdfa532571d0181ea3bf47af779e9c5b067e4",
+    "linux-vulkan-x86_64": "37d9c4d747df73b1dd932f2fd4b675f5ee0aabc316b2f08e759b66ef04e03ddd"
   }
 }
